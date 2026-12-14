@@ -42,6 +42,6 @@ send the headers directly.
 
 The code is released under the [MIT License](LICENSE).
 
-The fonts in `fonts/` (Baar Antropos and Baar Philos) are third-party freeware and are **not** covered by the MIT
+The fonts in `fonts/` (Baar Metanoia, Baar Antropos and Baar Philos) are third-party freeware and are **not** covered by the MIT
 license; see the `info.txt` beside each. The stem separation models are not part of this repository: they are downloaded
 at runtime from Hugging Face and carry their own licenses (Demucs itself is MIT).

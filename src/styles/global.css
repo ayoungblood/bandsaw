@@ -1,6 +1,14 @@
 @import 'modern-normalize/modern-normalize.css';
 
 @font-face {
+  font-family: 'Baar Metanoia';
+  src: url('../../fonts/baar-metanoia-font/BaarMetanoia-BWZ8.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Baar Antropos';
   src: url('../../fonts/baar-antropos-font/AntroposFreefont-BW2G.woff2') format('woff2');
   font-weight: 400;
