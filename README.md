@@ -37,3 +37,11 @@ Stem separation's multithreaded WASM needs cross-origin isolation, and GitHub Pa
 refresh (Shift-reload) bypasses the worker, so that load runs non-isolated (single-threaded WASM) until the next normal
 load. Safari doesn't support COEP `credentialless`, so it stays single-threaded either way. The dev and preview servers
 send the headers directly.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The fonts in `fonts/` (Baar Antropos and Baar Philos) are third-party freeware and are **not** covered by the MIT
+license; see the `info.txt` beside each. The stem separation models are not part of this repository: they are downloaded
+at runtime from Hugging Face and carry their own licenses (Demucs itself is MIT).
