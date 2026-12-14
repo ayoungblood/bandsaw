@@ -1,0 +1,198 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../bandsaw/page.css';
+
+const PEAK_ROWS = 5;
+---
+
+<Layout
+  title="bandsaw | Akira Youngblood"
+  description="bandsaw is a transcription helper: slow audio down without changing pitch, loop sections, scrub tiny slices and read the pitch at any point."
+>
+  <main id="main" class="bandsaw" data-bandsaw>
+    <header>
+      <h1>bandsaw</h1>
+      <div class="file dim">No file loaded</div>
+      <div class="keys dim">Space play · [ ] set A/B · L loop · Esc clear · hold Shift to scrub · T tap tempo · hold Alt to skip snap</div>
+      <button type="button" data-open disabled>Open…</button>
+      <button type="button" data-separate-open disabled hidden>Separate…</button>
+      <button type="button" data-download-stems hidden>Download stems</button>
+      <input type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.zip,application/zip" hidden data-file-input aria-label="Open audio or zip file" />
+    </header>
+    <noscript><p class="error">Enable JavaScript to use bandsaw.</p></noscript>
+
+    <div class="separate" data-separate role="region" aria-label="Stem separation" hidden>
+      <label class="group" data-sep-choice>
+        <span class="dim">Separate into</span>
+        <select data-sep-model></select>
+      </label>
+      <span class="estimate num dim" data-sep-estimate></span>
+      <button type="button" data-sep-start disabled>Separate</button>
+      <button type="button" data-sep-dismiss>Not now</button>
+      <span class="phase num" data-sep-phase role="status" hidden></span>
+      <progress data-sep-progress max="1" aria-label="Separation progress" hidden></progress>
+      <button type="button" data-sep-cancel hidden>Cancel</button>
+    </div>
+
+    <div class="view" data-view>
+      <div class="empty" data-empty>
+        <p class="big" data-status>Starting audio engine…</p>
+        <p class="dim">or use Open… above. MP3, WAV, FLAC, M4A, a zip of audio files and more, up to 10 minutes long. Files never leave your device.</p>
+      </div>
+    </div>
+
+    <div class="transport">
+      <button type="button" class="play" data-play disabled>Play</button>
+      <div class="time num"><span data-position>0:00.000</span> <span class="dim">/ <span data-duration>0:00.000</span></span><span class="barbeat" data-barbeat hidden></span></div>
+      <label class="group">
+        <span class="dim">Speed</span>
+        <input type="range" data-rate disabled />
+        <span class="num readout" data-rate-readout>1.00×</span>
+      </label>
+      <div class="group" role="group" aria-label="Transpose">
+        <span class="dim">Transpose</span>
+        <input class="semis" type="number" data-transpose-semitones aria-label="Transpose in semitones" disabled />
+        <span class="dim">st</span>
+        <input class="fine" type="number" data-transpose-cents aria-label="Fine tune in cents" disabled />
+        <span class="dim">¢</span>
+        <button type="button" data-tune hidden disabled>Tune to 440</button>
+      </div>
+      <div class="group">
+        <button type="button" data-loop disabled>Loop</button>
+        <span class="num loop-range dim">no region</span>
+        <button type="button" data-clear disabled>Clear</button>
+        <button type="button" class="set-point" data-set="a" disabled>Set A</button>
+        <button type="button" class="set-point" data-set="b" disabled>Set B</button>
+      </div>
+      <div class="group">
+        <span class="dim">Scrub</span>
+        <span class="seg" role="group" aria-label="Scrub mode">
+          <button type="button" class="on" data-scrub-mode="grain" aria-pressed="true" disabled>Grain</button>
+          <button type="button" data-scrub-mode="cycle" aria-pressed="false" disabled>Cycle</button>
+        </span>
+        <span class="keep">
+          <input type="range" data-grain aria-label="Grain length" disabled />
+          <span class="num readout" data-grain-readout>50 ms</span>
+        </span>
+      </div>
+      <div class="group">
+        <span class="dim">A4</span>
+        <input class="a4" type="number" inputmode="decimal" data-a4 aria-label="A4 reference in Hz" />
+        <span class="dim">Hz</span>
+        <input class="a4-cents" type="number" data-a4-cents aria-label="A4 reference in cents from 440 Hz" />
+        <span class="dim">¢</span>
+      </div>
+    </div>
+
+    <div class="tempo" data-tempo>
+      <label class="group">
+        <span class="dim">Tempo</span>
+        <select data-tempo-mode disabled>
+          <option value="off">Off</option>
+          <option value="manual">Manual</option>
+          <option value="auto">Auto</option>
+        </select>
+      </label>
+      <div class="group" data-show="manual auto" hidden>
+        <input class="sig-num" type="number" min="1" max="16" step="1" value="4" data-sig-num aria-label="Beats per bar" disabled />
+        <span class="dim">/</span>
+        <select data-sig-unit aria-label="Beat unit" disabled>
+          {[2, 4, 8, 16].map((u) => <option value={u} selected={u === 4}>{u}</option>)}
+        </select>
+      </div>
+      <div class="group" data-show="manual" hidden>
+        <input class="bpm" type="number" data-bpm aria-label="Tempo in BPM" disabled />
+        <span class="dim">BPM</span>
+        <button type="button" data-tap disabled>Tap</button>
+      </div>
+      <div class="group" data-show="manual" hidden>
+        <span class="dim">1 at</span>
+        <input class="offset" type="number" step="0.001" data-offset aria-label="Time of bar 1 in seconds" disabled />
+        <span class="dim">s</span>
+        <span class="keep">
+          {[-10, -1, 1, 10].map((ms) => (
+            <button type="button" class="nudge" data-nudge={ms} aria-label={`Move bar 1 by ${ms} ms`} disabled>{ms > 0 ? `+${ms}` : `−${-ms}`}</button>
+          ))}
+        </span>
+        <button type="button" data-set-downbeat disabled>Set 1 at playhead</button>
+      </div>
+      <div class="group" data-show="auto" hidden>
+        <span class="num" data-tempo-status>—</span>
+        <button type="button" data-retry hidden disabled>Retry</button>
+        <span class="badge" data-low-confidence hidden>low confidence</span>
+        <button type="button" data-half disabled>÷2</button>
+        <button type="button" data-double disabled>×2</button>
+        <span class="keep">
+          <button type="button" data-shift="-1" aria-label="Move bar 1 one beat earlier" disabled>◀</button>
+          <span class="dim">1</span>
+          <button type="button" data-shift="1" aria-label="Move bar 1 one beat later" disabled>▶</button>
+        </span>
+        <button type="button" data-edit-manual disabled>Edit in Manual</button>
+      </div>
+      <label class="group" data-show="manual auto" hidden>
+        <span class="dim">Snap</span>
+        <select data-snap disabled>
+          <option value="off">Off</option>
+          <option value="bar">Bar</option>
+          <option value="beat" selected>Beat</option>
+          <option value="half">½</option>
+          <option value="quarter">¼</option>
+        </select>
+      </label>
+      <div class="group" data-show="manual auto" hidden>
+        <button type="button" data-click aria-pressed="false" disabled>Click</button>
+        <input type="range" min="0" max="1" step="0.01" data-click-level aria-label="Click level" disabled />
+      </div>
+      <div class="group" data-show="manual auto" hidden>
+        <button type="button" data-notes aria-pressed="true" class="on" disabled>Notes</button>
+      </div>
+      <div class="group" data-show="manual auto" hidden>
+        <button type="button" data-chords aria-pressed="true" class="on" disabled>Chords</button>
+        <span class="num key" data-key hidden></span>
+      </div>
+    </div>
+
+    <div class="readouts">
+      <section class="pitch" aria-label="Pitch">
+        <div class="main">
+          <div class="note num dim">—</div>
+          <div class="cents num dim">—</div>
+          <div class="hz num">—</div>
+          <div class="clarity">
+            <div class="meter" title="Clarity 0.00">
+              <div class="fill weak"></div>
+              <div class="mark"></div>
+            </div>
+            <span class="dim label">Clarity</span>
+            <span class="num value">0.00</span>
+          </div>
+        </div>
+        <div class="peaks">
+          <h2>Strongest peaks</h2>
+          {Array.from({ length: PEAK_ROWS }, () => (
+            <div class="row num empty">
+              <span class="hzcol">—</span>
+              <span class="notecol"></span>
+              <span class="centscol"></span>
+              <span class="bar"><span></span></span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="spectrum" aria-label="Spectrum">
+        <div class="toggle" role="group" aria-label="Spectrum view">
+          <button type="button" class="on" data-spectrum-view="spectrum" aria-pressed="true">Spectrum</button>
+          <button type="button" data-spectrum-view="spectrogram" aria-pressed="false">Spectrogram</button>
+        </div>
+        <div class="plot"><canvas aria-hidden="true"></canvas></div>
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { mountBandsaw } from '../bandsaw/client';
+  const root = document.querySelector<HTMLElement>('[data-bandsaw]');
+  if (root) mountBandsaw(root);
+</script>
